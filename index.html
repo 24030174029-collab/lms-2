@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FASE E - </title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f2544',
+              navyLight: '#163561',
+              navyDark: '#09182e',
+              gold: '#f59e0b',
+              goldHover: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar ringan agar tampilan rapi */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen overflow-x-hidden">
+
+  <!-- =========================================================================
+       1. HALAMAN LOGIN / GERBANG MASUK (ROLE-BASED ACCESS CONTROL)
+  ========================================================================== -->
+  <div id="login-view" class="min-h-screen w-full bg-gradient-to-br from-brand-navyDark via-brand-navy to-slate-900 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <!-- Dekorasi Latar -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-gold/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 fade-in">
+      <!-- Panel Kiri: Branding LMS FASE E -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-brand-navy via-brand-navyLight to-brand-navyDark text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-brand-gold/15 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="w-14 h-14 rounded-2xl bg-brand-gold text-brand-navy flex items-center justify-center shadow-lg mb-6">
+            <i class="fa-solid fa-graduation-cap text-2xl"></i>
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-gold text-[11px] font-bold tracking-wider uppercase mb-3">
+            Learning Management System
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            LMS FASE E
+          </h1>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Platform pembelajaran digital modern untuk mengelola Bab, Pertemuan, Materi Bacaan, Tautan Pembelajaran, serta Kuis interaktif dengan timer dan penilaian otomatis.
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/10 space-y-2.5 text-xs text-slate-300">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-check text-brand-gold"></i>
+            <span>Akses terpisah untuk Siswa &amp; Admin</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-check text-brand-gold"></i>
+            <span>Kuis Pilihan Ganda &amp; Uraian dengan Timer</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-check text-brand-gold"></i>
+            <span>Skor otomatis &amp; Rekap Nilai Siswa</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Login Tab -->
+      <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy">Gerbang Masuk</h2>
+          <p class="text-sm text-slate-500 mt-1">Pilih peran Anda untuk masuk ke LMS FASE E.</p>
+        </div>
+
+        <!-- Tab Switcher: Siswa vs Admin -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+          <button type="button" id="tab-login-siswa" onclick="switchLoginTab('siswa')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-brand-navy text-white shadow-sm">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Masuk sebagai Siswa</span>
+          </button>
+          <button type="button" id="tab-login-admin" onclick="switchLoginTab('admin')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-brand-navy">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Masuk sebagai Admin</span>
+          </button>
+        </div>
+
+        <!-- Pesan Error Inline -->
+        <div id="login-error-box" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium flex items-start gap-2.5 fade-in">
+          <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <!-- FORM LOGIN SISWA -->
+        <form id="form-login-siswa" onsubmit="handleSiswaLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i class="fa-solid fa-user"></i>
+              </span>
+              <input type="text" id="login-siswa-nama" placeholder="Masukkan nama lengkap Anda" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy focus:border-brand-navy outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i class="fa-solid fa-envelope"></i>
+              </span>
+              <input type="email" id="login-siswa-email" placeholder="contoh@email.com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy focus:border-brand-navy outline-none text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 mt-2">
+            <span>Masuk ke Ruang Belajar</span>
+            <i class="fa-solid fa-arrow-right text-brand-gold"></i>
+          </button>
+
+          <p class="text-[11px] text-center text-slate-400 pt-1">
+            Siswa dapat membaca materi, membuka tautan, dan mengerjakan kuis.
+          </p>
+        </form>
+
+        <!-- FORM LOGIN ADMIN -->
+        <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Kelompok <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i class="fa-solid fa-users-gear"></i>
+              </span>
+              <input type="text" id="login-admin-group" placeholder="Masukkan Nama Kelompok" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy focus:border-brand-navy outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Admin <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" id="login-admin-password" placeholder="Masukkan Password" class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy focus:border-brand-navy outline-none text-sm" />
+              <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i id="toggle-pw-icon" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2 mt-2">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Masuk ke Panel Admin</span>
+          </button>
+
+          <p class="text-[11px] text-center text-slate-400 pt-1">
+            Khusus pengelola LMS FASE E untuk mengatur bab, pertemuan, kuis, dan rekap nilai.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN APP SHELL (SIDEBAR + TOPBAR + CONTENT)
+  ========================================================================== -->
+  <div id="app-shell" class="hidden flex min-h-screen w-full">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-brand-navy text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+      <div class="flex flex-col h-full overflow-hidden">
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="navigateHome()">
+            <div class="w-11 h-11 rounded-xl bg-brand-gold text-brand-navy flex items-center justify-center shadow-md shrink-0">
+              <i class="fa-solid fa-graduation-cap text-xl"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-base tracking-wide leading-tight text-white">LMS FASE E</h1>
+              <p class="text-[11px] text-brand-gold font-semibold tracking-wide">Portal Pembelajaran Digital</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-lg hover:bg-white/10 text-slate-300">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Info Profil Aktif di Sidebar -->
+        <div class="p-4 border-b border-white/10 bg-brand-navyDark/40">
+          <div class="flex items-center gap-3">
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-brand-gold/20 border border-brand-gold/40 text-brand-gold font-extrabold text-sm flex items-center justify-center shrink-0">
+              AD
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">KELOMPOK 2</p>
+              <p id="sidebar-user-sub" class="text-[11px] text-slate-300 truncate">Administrator</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu Navigasi -->
+        <div class="p-4 flex-1 overflow-y-auto space-y-5">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold px-2 mb-2">Menu Utama</p>
+            <div class="space-y-1">
+              <button id="nav-home-btn" onclick="navigateHome()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i class="fa-solid fa-house w-5 text-center"></i>
+                <span>Daftar Bab</span>
+              </button>
+
+              <!-- Menu Khusus Admin: Rekap Nilai Siswa -->
+              <button id="nav-rekap-btn" onclick="navigateToRekap()" class="hidden w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <span class="flex items-center gap-3">
+                  <i class="fa-solid fa-chart-column w-5 text-center"></i>
+                  <span>Rekap Nilai Siswa</span>
+                </span>
+                <span id="sidebar-rekap-count" class="text-[10px] bg-brand-gold text-brand-navy px-2 py-0.5 rounded-full font-extrabold">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Navigasi Cepat Daftar Bab -->
+          <div>
+            <div class="flex items-center justify-between px-2 mb-2">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Navigasi Bab</p>
+              <span id="sidebar-bab-count" class="text-[10px] bg-white/10 text-brand-gold px-2 py-0.5 rounded-full font-bold">0</span>
+            </div>
+            <div id="sidebar-bab-list" class="space-y-1">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Sidebar -->
+        <div class="p-4 border-t border-white/10 bg-brand-navyDark/50 space-y-2">
+          <!-- Reset Data (Khusus Admin) -->
+          <button id="btn-reset-data-sidebar" onclick="confirmResetData()" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-amber-500/20 hover:text-brand-gold text-slate-200 text-xs font-semibold transition-colors">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset Data Default</span>
+          </button>
+
+          <!-- Logout -->
+          <button onclick="confirmLogout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-200 hover:text-white text-xs font-bold transition-colors">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Keluar / Logout</span>
+          </button>
+
+          <p class="text-[10px] text-center text-slate-400 pt-1">&copy; 2026 LMS FASE E</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP NAVIGATION BAR -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 shadow-xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Hamburger Mobile -->
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+
+          <!-- Breadcrumb -->
+          <nav id="breadcrumb" class="flex items-center gap-2 text-sm font-medium text-slate-500 truncate">
+            <!-- Diisi dinamis oleh JS -->
+          </nav>
+        </div>
+
+        <!-- Profil Aktif & Tombol Logout Header -->
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="role-badge-top" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
+            <!-- Diisi dinamis -->
+          </span>
+
+          <div class="hidden md:flex items-center gap-2.5 pl-3 border-l border-slate-200">
+            <div id="header-avatar" class="w-9 h-9 rounded-full bg-brand-navy text-brand-gold font-bold text-xs flex items-center justify-center shadow-xs">
+              AD
+            </div>
+            <div class="leading-tight max-w-[180px]">
+              <p id="header-user-name" class="text-xs font-bold text-slate-800 truncate">KELOMPOK 2</p>
+              <p id="header-user-sub" class="text-[11px] text-slate-500 truncate">Akses Penuh</p>
+            </div>
+          </div>
+
+          <button onclick="confirmLogout()" title="Keluar / Logout" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC PAGE CONTAINER -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <!-- Halaman Dashboard (Daftar Bab), Detail Bab (Pertemuan), atau Rekap Nilai dirender di sini -->
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3. FULL-SCREEN QUIZ / EXAM RUNNER VIEW
+  ========================================================================== -->
+  <div id="quiz-fullscreen-view" class="hidden fixed inset-0 z-50 bg-slate-100 flex flex-col overflow-hidden">
+    <header class="bg-brand-navy text-white px-4 sm:px-6 lg:px-8 py-3.5 shadow-lg flex items-center justify-between gap-4 shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-brand-gold text-brand-navy text-[10px] font-extrabold uppercase tracking-wider">Kuis LMS FASE E</span>
+          <span id="exam-context-label" class="text-xs text-slate-300 truncate hidden sm:inline"></span>
+        </div>
+        <h2 id="exam-title" class="text-base sm:text-lg font-bold truncate mt-0.5">Judul Kuis</h2>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <!-- Countdown Timer -->
+        <div id="exam-timer-box" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 font-mono font-bold text-base sm:text-lg tracking-wider">
+          <i class="fa-regular fa-clock text-brand-gold"></i>
+          <span id="exam-timer-text">00:00</span>
+        </div>
+
+        <button onclick="confirmExitQuiz()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold transition-colors">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <div id="exam-body" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <!-- Soal kuis atau Hasil Skor dirender di sini -->
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. MODALS (CRUD & KONFIRMASI)
+  ========================================================================== -->
+
+  <!-- Modal Tambah Bab (Admin) -->
+  <div id="modal-add-bab" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-lg">Tambah Bab Baru</h3>
+        <button onclick="closeModal('modal-add-bab')" class="p-1.5 rounded-lg hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveBab(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Bab <span class="text-red-500">*</span></label>
+            <input type="text" id="input-bab-title" required placeholder="Contoh: Pemrograman Web Dasar" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kode Bab</label>
+            <input type="text" id="input-bab-code" placeholder="WEB-01" maxlength="12" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Deskripsi Singkat</label>
+          <textarea id="input-bab-desc" rows="3" placeholder="Jelaskan cakupan materi pada bab ini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-add-bab')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-navy hover:bg-brand-navyLight text-white shadow-sm">Simpan Bab</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Pertemuan (Admin) -->
+  <div id="modal-add-pertemuan" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-lg">Tambah Pertemuan Baru</h3>
+        <button onclick="closeModal('modal-add-pertemuan')" class="p-1.5 rounded-lg hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSavePertemuan(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Pertemuan <span class="text-red-500">*</span></label>
+          <input type="text" id="input-pertemuan-title" required placeholder="Contoh: Pengenalan HTML5 & Struktur Semantik" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Deskripsi / Tujuan Pembelajaran</label>
+          <textarea id="input-pertemuan-desc" rows="3" placeholder="Siswa mampu memahami dan menerapkan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-add-pertemuan')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-navy hover:bg-brand-navyLight text-white shadow-sm">Simpan Pertemuan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Link (Admin) -->
+  <div id="modal-add-link" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-lg">Tambah Link Eksternal</h3>
+        <button onclick="closeModal('modal-add-link')" class="p-1.5 rounded-lg hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveLink(event)" class="p-6 space-y-4">
+        <input type="hidden" id="link-target-pertemuan-id" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Link <span class="text-red-500">*</span></label>
+          <input type="text" id="input-link-title" required placeholder="Contoh: Dokumentasi MDN HTML5" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">URL Tautan <span class="text-red-500">*</span></label>
+          <input type="text" id="input-link-url" required placeholder="https://developer.mozilla.org/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori</label>
+          <select id="input-link-category" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm bg-white">
+            <option value="Referensi">Referensi / Artikel</option>
+            <option value="Video">Video Pembelajaran</option>
+            <option value="Meeting">Ruang Meeting Daring</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-add-link')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-navy hover:bg-brand-navyLight text-white shadow-sm">Simpan Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Materi (Admin) -->
+  <div id="modal-add-materi" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white shrink-0">
+        <h3 class="font-bold text-lg">Tambah Materi Bacaan</h3>
+        <button onclick="closeModal('modal-add-materi')" class="p-1.5 rounded-lg hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveMateri(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="materi-target-pertemuan-id" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Materi <span class="text-red-500">*</span></label>
+          <input type="text" id="input-materi-title" required placeholder="Contoh: Modul 1 - Struktur Dasar Halaman Web" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Isi Materi Lengkap <span class="text-red-500">*</span></label>
+          <textarea id="input-materi-content" required rows="7" placeholder="Tuliskan materi pembelajaran secara lengkap di sini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm leading-relaxed"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tautan Dokumen / Lampiran (Opsional)</label>
+          <input type="text" id="input-materi-ref" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm" />
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-add-materi')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-navy hover:bg-brand-navyLight text-white shadow-sm">Simpan Materi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Baca Materi (Siswa & Admin) -->
+  <div id="modal-read-materi" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2.5 py-0.5 rounded-md bg-brand-gold text-brand-navy text-xs font-extrabold shrink-0">MATERI</span>
+          <h3 id="read-materi-title" class="font-bold text-base sm:text-lg truncate">Judul Materi</h3>
+        </div>
+        <button onclick="closeModal('modal-read-materi')" class="p-1.5 rounded-lg hover:bg-white/10 shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+        <div id="read-materi-body" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
+        <div id="read-materi-ref-container" class="hidden pt-4 border-t border-slate-200">
+          <a id="read-materi-ref-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 text-brand-navy hover:bg-blue-100 font-semibold text-sm transition-colors">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Buka Lampiran / Referensi Tambahan</span>
+          </a>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="closeModal('modal-read-materi')" class="px-5 py-2 rounded-xl bg-brand-navy text-white text-sm font-bold hover:bg-brand-navyLight">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pembuat Kuis / Soal (Khusus Admin) -->
+  <div id="modal-add-quiz" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden fade-in max-h-[92vh] flex flex-col">
+      <div class="bg-brand-navy px-6 py-4 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="font-bold text-lg">Buat Kuis / Soal dengan Timer</h3>
+          <p class="text-xs text-slate-300">Mendukung soal Pilihan Ganda (A/B/C/D) dan Uraian berbasis kata kunci.</p>
+        </div>
+        <button onclick="closeModal('modal-add-quiz')" class="p-1.5 rounded-lg hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleSaveQuiz(event)" class="flex-1 flex flex-col overflow-hidden">
+        <input type="hidden" id="quiz-target-pertemuan-id" />
+
+        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Judul Kuis <span class="text-red-500">*</span></label>
+              <input type="text" id="input-quiz-title" required placeholder="Contoh: Kuis Evaluasi Pertemuan 1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Durasi Timer (Menit) <span class="text-red-500">*</span></label>
+              <input type="number" id="input-quiz-duration" required min="1" max="180" value="10" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="font-bold text-slate-800 text-sm">Daftar Soal (<span id="builder-question-count">0</span>)</h4>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="addBuilderQuestion('pg')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-navy text-xs font-bold border border-blue-200 transition-colors">
+                  + Pilihan Ganda
+                </button>
+                <button type="button" onclick="addBuilderQuestion('uraian')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors">
+                  + Soal Uraian
+                </button>
+              </div>
+            </div>
+
+            <div id="quiz-builder-questions" class="space-y-4">
+              <!-- Form soal dirender dinamis -->
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+          <p class="text-xs text-slate-500 hidden sm:block">Skor akhir dihitung otomatis pada skala 0–100.</p>
+          <div class="flex items-center gap-3 ml-auto">
+            <button type="button" onclick="closeModal('modal-add-quiz')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-navy hover:bg-brand-navyLight text-white shadow-sm">Simpan Kuis</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 mt-6">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="confirm-ok-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================================
+       5. JAVASCRIPT APPLICATION LOGIC
+  ========================================================================== -->
+  <script>
+    /*************************************************************************
+     * KONFIGURASI & PENYIMPANAN LOCALSTORAGE
+     *************************************************************************/
+    const STORAGE_KEY_BABS = 'lms_kelompok2_babs_v1';
+    const STORAGE_KEY_SUBMISSIONS = 'lms_kelompok2_submissions_v1';
+    const STORAGE_KEY_SESSION = 'lms_kelompok2_session_v1';
+
+    // Kredensial Admin Resmi LMS FASE E
+    const ADMIN_GROUP_NAME = 'KELOMPOK 2';
+    const ADMIN_PASSWORD = 'kel2josjis';
+
+    /** Data contoh bawaan agar aplikasi langsung siap digunakan */
+    function getDefaultBabs() {
+      return [
+        {
+          id: 'bab-1',
+          code: 'WEB-01',
+          title: 'Pemrograman Web Dasar',
+          description: 'Mempelajari fondasi pembangunan halaman web modern menggunakan HTML5, CSS3, dan JavaScript interaktif.',
+          pertemuan: [
+            {
+              id: 'pert-101',
+              title: 'Pengenalan HTML5, CSS & Arsitektur Web',
+              description: 'Tujuan: Siswa mampu memahami struktur dokumen HTML5 semantik serta cara kerja browser menampilkan halaman web.',
+              items: [
+                {
+                  id: 'item-1',
+                  type: 'link',
+                  title: 'Dokumentasi Resmi MDN Web Docs (HTML5)',
+                  url: 'https://developer.mozilla.org/en-US/docs/Web/HTML',
+                  category: 'Referensi'
+                },
+                {
+                  id: 'item-2',
+                  type: 'link',
+                  title: 'Video Panduan Dasar Pemrograman Web',
+                  url: 'https://www.youtube.com',
+                  category: 'Video'
+                },
+                {
+                  id: 'item-3',
+                  type: 'materi',
+                  title: 'Modul 1: Struktur Semantik HTML5 & Dasar CSS',
+                  content:
+                    'HTML (HyperText Markup Language) merupakan bahasa standar untuk membangun struktur konten di halaman web.\n\n' +
+                    'Pada HTML5, penggunaan elemen semantik sangat dianjurkan agar kode lebih mudah dibaca dan ramah mesin pencari (SEO), di antaranya:\n' +
+                    '1. <header> : Bagian kepala halaman atau navigasi utama.\n' +
+                    '2. <main> : Konten inti dari halaman web.\n' +
+                    '3. <section> & <article> : Pengelompokan konten secara terstruktur.\n' +
+                    '4. <footer> : Informasi penutup di bagian bawah halaman.\n\n' +
+                    'Sementara itu, CSS (Cascading Style Sheets) digunakan untuk mengatur tata letak, warna, tipografi, serta responsivitas tampilan pada perangkat mobile maupun desktop.',
+                  refUrl: 'https://developer.mozilla.org/en-US/docs/Learn'
+                },
+                {
+                  id: 'item-4',
+                  type: 'quiz',
+                  title: 'Kuis Evaluasi Pertemuan 1 (Pilihan Ganda & Uraian)',
+                  durationMinutes: 5,
+                  questions: [
+                    {
+                      id: 'q-1',
+                      type: 'pg',
+                      text: 'Elemen HTML5 yang paling tepat digunakan untuk membungkus konten utama halaman web adalah...',
+                      options: [
+                        '<header>',
+                        '<main>',
+                        '<footer>',
+                        '<aside>'
+                      ],
+                      correctIndex: 1,
+                      points: 30
+                    },
+                    {
+                      id: 'q-2',
+                      type: 'pg',
+                      text: 'Teknologi web yang berfungsi utama untuk mengatur warna, huruf, dan tata letak responsif adalah...',
+                      options: [
+                        'SQL',
+                        'HTML',
+                        'CSS',
+                        'JSON'
+                      ],
+                      correctIndex: 2,
+                      points: 30
+                    },
+                    {
+                      id: 'q-3',
+                      type: 'uraian',
+                      text: 'Jelaskan secara singkat perbedaan fungsi HTML dan CSS dalam pembuatan website!',
+                      keywords: 'struktur, tampilan, gaya, konten',
+                      referenceAnswer: 'HTML berfungsi membangun struktur dan konten halaman web, sedangkan CSS berfungsi mengatur tampilan, gaya visual, warna, dan tata letak.',
+                      points: 40
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'pert-102',
+              title: 'JavaScript Dasar & Manipulasi DOM',
+              description: 'Tujuan: Siswa mampu membuat interaksi dinamis pada halaman web menggunakan JavaScript.',
+              items: [
+                {
+                  id: 'item-5',
+                  type: 'materi',
+                  title: 'Pengenalan DOM (Document Object Model)',
+                  content:
+                    'DOM adalah representasi struktur pohon (tree) dari dokumen HTML yang memungkinkan JavaScript membaca, mengubah, menambah, atau menghapus elemen secara langsung di browser.\n\n' +
+                    'Contoh metode populer:\n' +
+                    '- document.getElementById("id")\n' +
+                    '- document.querySelector(".class")\n' +
+                    '- element.addEventListener("click", fungsi)',
+                  refUrl: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'bab-2',
+          code: 'DB-02',
+          title: 'Basis Data & Manajemen Informasi',
+          description: 'Konsep perancangan tabel relasional, kunci primer (Primary Key), serta penyimpanan data aplikasi web.',
+          pertemuan: [
+            {
+              id: 'pert-201',
+              title: 'Pengantar Basis Data Relasional & Penyimpanan Lokal',
+              description: 'Tujuan: Siswa mampu memahami konsep penyimpanan data terstruktur pada aplikasi web.',
+              items: [
+                {
+                  id: 'item-6',
+                  type: 'materi',
+                  title: 'Mengenal localStorage pada Browser Modern',
+                  content:
+                    'localStorage adalah mekanisme penyimpanan data key-value di sisi klien (browser) yang bersifat persisten meskipun halaman di-refresh atau browser ditutup.\n\n' +
+                    'Data objek atau array dapat disimpan menggunakan JSON.stringify() dan dibaca kembali menggunakan JSON.parse().',
+                  refUrl: ''
+                }
+              ]
+            }
+          ]
+        }
+      ];
+    }
+
+    // Global Application State
+    let state = {
+      user: null,          // { role: 'admin' | 'siswa', name: string, email: string }
+      babs: [],
+      submissions: [],     // Rekap nilai kuis siswa
+      currentView: 'home', // 'home' | 'bab' | 'rekap'
+      selectedBabId: null,
+      collapsedPertemuan: {},
+      rekapSearch: '',
+      // Quiz Runner State
+      activeQuiz: null,    // { babId, pertemuanId, quizId }
+      quizTimerInterval: null,
+      quizSecondsLeft: 0,
+      quizTotalSeconds: 0,
+      quizSubmitted: false
+    };
+
+    let builderQuestions = [];
+    let confirmCallback = null;
+
+    /*************************************************************************
+     * HELPER: STORAGE, ESCAPE, FORMATTER, TOAST & MODAL
+     *************************************************************************/
+    function loadAllData() {
+      try {
+        const rawBabs = localStorage.getItem(STORAGE_KEY_BABS);
+        state.babs = rawBabs ? JSON.parse(rawBabs) : getDefaultBabs();
+        if (!Array.isArray(state.babs)) state.babs = getDefaultBabs();
+      } catch (err) {
+        state.babs = getDefaultBabs();
+      }
+
+      try {
+        const rawSubs = localStorage.getItem(STORAGE_KEY_SUBMISSIONS);
+        state.submissions = rawSubs ? JSON.parse(rawSubs) : [];
+        if (!Array.isArray(state.submissions)) state.submissions = [];
+      } catch (err) {
+        state.submissions = [];
+      }
+
+      try {
+        const rawSession = localStorage.getItem(STORAGE_KEY_SESSION);
+        state.user = rawSession ? JSON.parse(rawSession) : null;
+      } catch (err) {
+        state.user = null;
+      }
+
+      saveBabs();
+    }
+
+    function saveBabs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BABS, JSON.stringify(state.babs));
+      } catch (err) {
+        showToast('Gagal menyimpan data ke localStorage.', 'error');
+      }
+    }
+
+    function saveSubmissions() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(state.submissions));
+      } catch (err) {
+        showToast('Gagal menyimpan rekap nilai ke localStorage.', 'error');
+      }
+    }
+
+    function saveSession() {
+      try {
+        if (state.user) {
+          localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(state.user));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_SESSION);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function isAdmin() {
+      return state.user && state.user.role === 'admin';
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function normalizeUrl(url) {
+      const trimmed = (url || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function formatTimeMMSS(totalSec) {
+      const m = Math.floor(Math.max(0, totalSec) / 60);
+      const s = Math.max(0, totalSec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDateTimeID(isoString) {
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return isoString;
+      }
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'U').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-red-600 text-white'
+          : type === 'warning'
+          ? 'bg-brand-gold text-brand-navy font-bold'
+          : 'bg-brand-navy text-white border border-brand-gold/40';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 fade-in ${colors}`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold text-base leading-none">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3500);
+    }
+
+    function openConfirmModal(title, message, onConfirm, okText = 'Ya, Hapus', okColor = 'bg-red-600 hover:bg-red-700') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText;
+      okBtn.className = `px-5 py-2 rounded-xl text-sm font-bold text-white shadow-sm transition-colors ${okColor}`;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * AUTENTIKASI (LOGIN SISWA & LOGIN ADMIN + LOGOUT)
+     *************************************************************************/
+    function switchLoginTab(tab) {
+      hideLoginError();
+      const btnSiswa = document.getElementById('tab-login-siswa');
+      const btnAdmin = document.getElementById('tab-login-admin');
+      const formSiswa = document.getElementById('form-login-siswa');
+      const formAdmin = document.getElementById('form-login-admin');
+
+      if (tab === 'siswa') {
+        btnSiswa.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-brand-navy text-white shadow-sm';
+        btnAdmin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-brand-navy';
+        formSiswa.classList.remove('hidden');
+        formAdmin.classList.add('hidden');
+      } else {
+        btnAdmin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-brand-gold text-brand-navy shadow-sm';
+        btnSiswa.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-brand-navy';
+        formAdmin.classList.remove('hidden');
+        formSiswa.classList.add('hidden');
+      }
+    }
+
+    function showLoginError(msg) {
+      document.getElementById('login-error-text').textContent = msg;
+      document.getElementById('login-error-box').classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      document.getElementById('login-error-box').classList.add('hidden');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('login-admin-password');
+      const icon = document.getElementById('toggle-pw-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function handleSiswaLogin(e) {
+      e.preventDefault();
+      hideLoginError();
+
+      const nama = document.getElementById('login-siswa-nama').value.trim();
+      const email = document.getElementById('login-siswa-email').value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!nama) {
+        showLoginError('Nama Lengkap wajib diisi.');
+        return;
+      }
+      if (!email || !emailRegex.test(email)) {
+        showLoginError('Masukkan alamat email yang valid (contoh: siswa@email.com).');
+        return;
+      }
+
+      state.user = {
+        role: 'siswa',
+        name: nama,
+        email: email.toLowerCase()
+      };
+      saveSession();
+      enterApplication();
+      showToast(`Selamat datang, ${nama}!`);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      hideLoginError();
+
+      const groupName = document.getElementById('login-admin-group').value.trim();
+      const password = document.getElementById('login-admin-password').value;
+
+      if (!groupName || !password) {
+        showLoginError('Nama Kelompok dan Password wajib diisi.');
+        return;
+      }
+
+      if (groupName !== ADMIN_GROUP_NAME || password !== ADMIN_PASSWORD) {
+        showLoginError('Nama Kelompok atau Password salah! Periksa kembali huruf besar/kecil kredensial Admin Anda.');
+        showToast('Login Admin gagal. Kredensial tidak sesuai.', 'error');
+        return;
+      }
+
+      state.user = {
+        role: 'admin',
+        name: `Admin - ${ADMIN_GROUP_NAME}`,
+        email: 'admin@lmskelompok2.id'
+      };
+      saveSession();
+      enterApplication();
+      showToast('Berhasil masuk sebagai Admin LMS FASE E.');
+    }
+
+    function enterApplication() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      state.currentView = 'home';
+      state.selectedBabId = null;
+      renderAll();
+    }
+
+    function confirmLogout() {
+      openConfirmModal(
+        'Keluar dari LMS FASE E?',
+        'Anda akan keluar dari sesi saat ini dan kembali ke halaman login.',
+        () => {
+          clearInterval(state.quizTimerInterval);
+          state.user = null;
+          state.activeQuiz = null;
+          saveSession();
+
+          document.getElementById('quiz-fullscreen-view').classList.add('hidden');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('login-view').classList.remove('hidden');
+
+          // Reset input form login
+          document.getElementById('login-admin-password').value = '';
+          hideLoginError();
+          showToast('Anda telah keluar dari aplikasi.');
+        },
+        'Ya, Keluar',
+        'bg-brand-navy hover:bg-brand-navyLight'
+      );
+    }
+
+    /*************************************************************************
+     * NAVIGASI UTAMA
+     *************************************************************************/
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigateHome() {
+      state.currentView = 'home';
+      state.selectedBabId = null;
+      toggleMobileSidebar(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToBab(babId) {
+      if (!state.babs.some(b => b.id === babId)) {
+        navigateHome();
+        return;
+      }
+      state.currentView = 'bab';
+      state.selectedBabId = babId;
+      toggleMobileSidebar(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToRekap() {
+      if (!isAdmin()) {
+        showToast('Akses ditolak. Halaman ini khusus Admin.', 'error');
+        return;
+      }
+      state.currentView = 'rekap';
+      state.selectedBabId = null;
+      toggleMobileSidebar(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmResetData() {
+      if (!isAdmin()) return;
+      openConfirmModal(
+        'Reset Data Default?',
+        'Seluruh Bab, Pertemuan, Materi, Kuis, dan Rekap Nilai Siswa akan dikembalikan ke kondisi awal.',
+        () => {
+          state.babs = getDefaultBabs();
+          state.submissions = [];
+          saveBabs();
+          saveSubmissions();
+          navigateHome();
+          showToast('Data berhasil dikembalikan ke pengaturan default.');
+        },
+        'Ya, Reset Semua'
+      );
+    }
+
+    /*************************************************************************
+     * RENDERING SHELL (PROFILE, SIDEBAR, BREADCRUMB)
+     *************************************************************************/
+    function renderAll() {
+      if (!state.user) return;
+      renderProfileAndRoleUI();
+      renderSidebar();
+      renderBreadcrumb();
+
+      if (state.currentView === 'home') {
+        renderHomeView();
+      } else if (state.currentView === 'bab') {
+        renderBabView();
+      } else if (state.currentView === 'rekap') {
+        renderRekapView();
+      }
+    }
+
+    function renderProfileAndRoleUI() {
+      const admin = isAdmin();
+      const initials = admin ? 'AD' : getInitials(state.user.name);
+      const subText = admin ? 'Akses Penuh Admin' : state.user.email;
+
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('sidebar-user-name').textContent = state.user.name;
+      document.getElementById('sidebar-user-sub').textContent = subText;
+
+      document.getElementById('header-avatar').textContent = initials;
+      document.getElementById('header-user-name').textContent = state.user.name;
+      document.getElementById('header-user-sub').textContent = subText;
+
+      const badgeTop = document.getElementById('role-badge-top');
+      if (admin) {
+        badgeTop.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+        badgeTop.innerHTML = `<i class="fa-solid fa-shield-halved text-brand-gold"></i> Panel Admin`;
+      } else {
+        badgeTop.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-brand-navy border border-blue-200';
+        badgeTop.innerHTML = `<i class="fa-solid fa-user-graduate text-brand-navy"></i> Ruang Siswa`;
+      }
+
+      // Kontrol visibilitas menu khusus Admin
+      const navRekap = document.getElementById('nav-rekap-btn');
+      const btnReset = document.getElementById('btn-reset-data-sidebar');
+      if (admin) {
+        navRekap.classList.remove('hidden');
+        btnReset.classList.remove('hidden');
+      } else {
+        navRekap.classList.add('hidden');
+        btnReset.classList.add('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const navHomeBtn = document.getElementById('nav-home-btn');
+      navHomeBtn.className =
+        state.currentView === 'home'
+          ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold bg-white/15 text-brand-gold shadow-xs'
+          : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors';
+
+      const navRekapBtn = document.getElementById('nav-rekap-btn');
+      if (isAdmin()) {
+        navRekapBtn.className =
+          state.currentView === 'rekap'
+            ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold bg-white/15 text-brand-gold shadow-xs'
+            : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors';
+        document.getElementById('sidebar-rekap-count').textContent = state.submissions.length;
+      }
+
+      document.getElementById('sidebar-bab-count').textContent = state.babs.length;
+
+      const listEl = document.getElementById('sidebar-bab-list');
+      if (state.babs.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 px-3 py-2 italic">Belum ada bab.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.babs
+        .map((bab, idx) => {
+          const isActive = state.currentView === 'bab' && state.selectedBabId === bab.id;
+          return `
+            <button onclick="navigateToBab('${bab.id}')" class="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-colors ${
+              isActive
+                ? 'bg-brand-gold text-brand-navy font-bold shadow-xs'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white font-medium'
+            }">
+              <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
+                isActive ? 'bg-brand-navy text-brand-gold' : 'bg-white/10 text-slate-200'
+              }">${idx + 1}</span>
+              <span class="truncate">${escapeHTML(bab.title)}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderBreadcrumb() {
+      const bc = document.getElementById('breadcrumb');
+      if (state.currentView === 'home') {
+        bc.innerHTML = `
+          <span class="text-brand-navy font-bold">Beranda</span>
+          <span class="text-slate-300">/</span>
+          <span class="text-slate-600 truncate">Daftar Bab</span>
+        `;
+      } else if (state.currentView === 'rekap') {
+        bc.innerHTML = `
+          <button onclick="navigateHome()" class="hover:text-brand-navy transition-colors">Beranda</button>
+          <span class="text-slate-300">/</span>
+          <span class="text-brand-navy font-bold truncate">Rekap Nilai Siswa</span>
+        `;
+      } else {
+        const babIdx = state.babs.findIndex(b => b.id === state.selectedBabId);
+        const bab = state.babs[babIdx];
+        bc.innerHTML = `
+          <button onclick="navigateHome()" class="hover:text-brand-navy transition-colors">Beranda</button>
+          <span class="text-slate-300">/</span>
+          <span class="text-brand-navy font-bold truncate">Bab ${babIdx + 1}: ${escapeHTML(bab ? bab.title : '')}</span>
+        `;
+      }
+    }
+
+    function computeStats() {
+      let totalPertemuan = 0;
+      let totalQuiz = 0;
+      state.babs.forEach(bab => {
+        totalPertemuan += bab.pertemuan.length;
+        bab.pertemuan.forEach(p => {
+          p.items.forEach(item => {
+            if (item.type === 'quiz') totalQuiz++;
+          });
+        });
+      });
+
+      const mySubmissionsCount = !isAdmin() && state.user
+        ? state.submissions.filter(s => s.studentEmail === state.user.email).length
+        : state.submissions.length;
+
+      return {
+        totalBab: state.babs.length,
+        totalPertemuan,
+        totalQuiz,
+        totalSubmissions: state.submissions.length,
+        mySubmissionsCount
+      };
+    }
+
+    /*************************************************************************
+     * HALAMAN 1: DASHBOARD / DAFTAR BAB
+     *************************************************************************/
+    function renderHomeView() {
+      const main = document.getElementById('main-content');
+      const stats = computeStats();
+      const admin = isAdmin();
+
+      const babCardsHTML =
+        state.babs.length === 0
+          ? `
+            <div class="col-span-full bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+                <i class="fa-solid fa-book-open text-2xl"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-800">Belum Ada Bab Tersedia</h3>
+              <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                ${admin ? 'Mulai tambahkan Bab baru untuk menyusun pertemuan, materi, tautan, dan kuis.' : 'Admin belum menambahkan bab pembelajaran.'}
+              </p>
+              ${
+                admin
+                  ? `<button onclick="openAddBabModal()" class="mt-5 px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white text-sm font-bold shadow-sm">+ Tambah Bab Pertama</button>`
+                  : ''
+              }
+            </div>
+          `
+          : state.babs
+              .map((bab, idx) => {
+                const totalItems = bab.pertemuan.reduce((acc, p) => acc + p.items.length, 0);
+                const totalQuizzes = bab.pertemuan.reduce((acc, p) => acc + p.items.filter(i => i.type === 'quiz').length, 0);
+
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-brand-navy/40 transition-all flex flex-col justify-between overflow-hidden group fade-in">
+                    <div>
+                      <div class="h-2 bg-gradient-to-r from-brand-navy via-brand-navyLight to-brand-gold"></div>
+                      <div class="p-6">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                          <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-brand-navy/10 text-brand-navy text-xs font-extrabold tracking-wide">
+                              BAB ${idx + 1}
+                            </span>
+                            ${
+                              bab.code
+                                ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold uppercase">${escapeHTML(bab.code)}</span>`
+                                : ''
+                            }
+                          </div>
+                          <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar text-brand-navy"></i>
+                            ${bab.pertemuan.length} Pertemuan
+                          </span>
+                        </div>
+
+                        <h3 onclick="navigateToBab('${bab.id}')" class="text-lg font-bold text-slate-900 group-hover:text-brand-navy transition-colors cursor-pointer line-clamp-2">
+                          ${escapeHTML(bab.title)}
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                          ${escapeHTML(bab.description || 'Tidak ada deskripsi singkat untuk bab ini.')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div class="text-xs text-slate-500 font-medium">
+                        ${totalItems} Konten &bull; ${totalQuizzes} Kuis
+                      </div>
+                      <div class="flex items-center gap-2">
+                        ${
+                          admin
+                            ? `<button onclick="confirmDeleteBab('${bab.id}')" title="Hapus Bab" class="p-2 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-700 transition-colors">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                              </button>`
+                            : ''
+                        }
+                        <button onclick="navigateToBab('${bab.id}')" class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
+                          <span>Buka Bab</span>
+                          <i class="fa-solid fa-chevron-right text-[10px] text-brand-gold"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      main.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <!-- Hero Banner -->
+          <section class="relative rounded-2xl bg-gradient-to-br from-brand-navy via-brand-navyLight to-brand-navyDark text-white p-6 sm:p-8 shadow-lg overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-brand-gold/15 blur-2xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-gold text-xs font-bold mb-3">
+                  <i class="fa-solid ${admin ? 'fa-shield-halved' : 'fa-user-graduate'}"></i>
+                  <span>${admin ? 'PANEL ADMINISTRATOR LMS FASE E' : 'RUANG BELAJAR SISWA — LMS FASE E'}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Halo, ${escapeHTML(state.user.name)}
+                </h2>
+                <p class="text-sm sm:text-base text-slate-200 mt-2 leading-relaxed">
+                  ${
+                    admin
+                      ? 'Anda memiliki akses penuh untuk mengelola Bab, Pertemuan, Materi, Tautan, Kuis ber-timer, serta memantau Rekap Nilai Siswa.'
+                      : 'Pilih Bab pembelajaran di bawah ini untuk mengakses pertemuan, membaca materi, membuka referensi, dan mengerjakan kuis.'
+                  }
+                </p>
+              </div>
+
+              ${
+                admin
+                  ? `
+                    <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                      <button onclick="navigateToRekap()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-chart-column text-brand-gold"></i>
+                        <span>Rekap Nilai</span>
+                      </button>
+                      <button onclick="openAddBabModal()" class="px-5 py-3 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Bab</span>
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </div>
+          </section>
+
+          <!-- Statistik Ringkasan -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-book text-xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Bab</p>
+                <p class="text-2xl font-extrabold text-slate-900">${stats.totalBab}</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-layer-group text-xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Pertemuan</p>
+                <p class="text-2xl font-extrabold text-slate-900">${stats.totalPertemuan}</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-clipboard-question text-xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Kuis</p>
+                <p class="text-2xl font-extrabold text-slate-900">${stats.totalQuiz}</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4 ${admin ? 'cursor-pointer hover:border-brand-gold transition-colors' : ''}" ${admin ? 'onclick="navigateToRekap()"' : ''}>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-award text-xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">${admin ? 'Total Pengumpulan' : 'Kuis Dikerjakan'}</p>
+                <p class="text-2xl font-extrabold text-slate-900">${admin ? stats.totalSubmissions : stats.mySubmissionsCount}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid Daftar Bab -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Daftar Bab Pembelajaran</h3>
+                <p class="text-xs text-slate-500">Pilih salah satu bab untuk melihat pertemuan dan konten di dalamnya.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              ${babCardsHTML}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * HALAMAN 2: DETAIL BAB (DAFTAR PERTEMUAN)
+     *************************************************************************/
+    function renderBabView() {
+      const main = document.getElementById('main-content');
+      const babIdx = state.babs.findIndex(b => b.id === state.selectedBabId);
+      const bab = state.babs[babIdx];
+      if (!bab) {
+        navigateHome();
+        return;
+      }
+
+      const admin = isAdmin();
+
+      const pertemuanHTML =
+        bab.pertemuan.length === 0
+          ? `
+            <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center">
+              <h3 class="text-base font-bold text-slate-800">Belum Ada Pertemuan di Bab Ini</h3>
+              <p class="text-sm text-slate-500 mt-1">${admin ? 'Tambahkan pertemuan untuk mengisi tautan, materi, dan kuis.' : 'Belum ada pertemuan yang dipublikasikan.'}</p>
+              ${
+                admin
+                  ? `<button onclick="openAddPertemuanModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white text-sm font-bold">+ Tambah Pertemuan Pertama</button>`
+                  : ''
+              }
+            </div>
+          `
+          : bab.pertemuan
+              .map((pert, pIdx) => {
+                const isCollapsed = !!state.collapsedPertemuan[pert.id];
+                const itemsHTML =
+                  pert.items.length === 0
+                    ? `<div class="text-center py-6 text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada konten pada pertemuan ini.</div>`
+                    : pert.items.map(item => renderContentItem(bab.id, pert.id, item, admin)).join('');
+
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden fade-in">
+                    <div class="p-5 sm:p-6 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="flex items-start gap-3.5 cursor-pointer flex-1" onclick="togglePertemuanCollapse('${pert.id}')">
+                        <div class="w-10 h-10 rounded-xl bg-brand-navy text-brand-gold font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                          P${pIdx + 1}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-navy">Pertemuan ${pIdx + 1}</span>
+                            <span class="text-xs text-slate-400">&bull;</span>
+                            <span class="text-xs text-slate-500 font-medium">${pert.items.length} Konten</span>
+                          </div>
+                          <h4 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">${escapeHTML(pert.title)}</h4>
+                          ${pert.description ? `<p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHTML(pert.description)}</p>` : ''}
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        ${
+                          admin
+                            ? `<button onclick="confirmDeletePertemuan('${bab.id}', '${pert.id}')" class="px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Hapus</span>
+                              </button>`
+                            : ''
+                        }
+                        <button onclick="togglePertemuanCollapse('${pert.id}')" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-transform ${isCollapsed ? '-rotate-90' : ''}">
+                          <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="${isCollapsed ? 'hidden' : 'block'} p-5 sm:p-6 space-y-4">
+                      ${
+                        admin
+                          ? `
+                            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-100">
+                              <span class="text-xs font-semibold text-slate-400 mr-1">Kelola Konten:</span>
+                              <button onclick="openAddLinkModal('${pert.id}')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-link"></i>
+                                <span>+ Tambah Link</span>
+                              </button>
+                              <button onclick="openAddMateriModal('${pert.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>+ Tambah Materi</span>
+                              </button>
+                              <button onclick="openAddQuizModal('${pert.id}')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch"></i>
+                                <span>+ Buat Kuis/Soal</span>
+                              </button>
+                            </div>
+                          `
+                          : ''
+                      }
+
+                      <div class="space-y-3">
+                        ${itemsHTML}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      main.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <button onclick="navigateHome()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-navy hover:text-brand-goldHover mb-3 transition-colors">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Kembali ke Daftar Bab</span>
+                </button>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="px-3 py-1 rounded-lg bg-brand-navy text-brand-gold text-xs font-extrabold">BAB ${babIdx + 1}</span>
+                  ${bab.code ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${escapeHTML(bab.code)}</span>` : ''}
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHTML(bab.title)}</h2>
+                </div>
+                <p class="text-sm text-slate-600 mt-2 max-w-3xl leading-relaxed">${escapeHTML(bab.description || 'Daftar pertemuan dan materi pembelajaran.')}</p>
+              </div>
+
+              ${
+                admin
+                  ? `
+                    <div class="shrink-0">
+                      <button onclick="openAddPertemuanModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus text-brand-gold"></i>
+                        <span>Tambah Pertemuan</span>
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            ${pertemuanHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContentItem(babId, pertId, item, admin) {
+      const deleteBtn = admin
+        ? `<button onclick="confirmDeleteItem('${babId}', '${pertId}', '${item.id}')" title="Hapus Konten" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0">
+            <i class="fa-solid fa-trash-can text-sm"></i>
+          </button>`
+        : '';
+
+      if (item.type === 'link') {
+        const badgeStyle =
+          item.category === 'Video'
+            ? 'bg-rose-100 text-rose-700'
+            : item.category === 'Meeting'
+            ? 'bg-indigo-100 text-indigo-700'
+            : 'bg-sky-100 text-sky-700';
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 hover:border-sky-300 bg-white hover:bg-sky-50/30 transition-all">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-link"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${badgeStyle}">${escapeHTML(item.category || 'Link')}</span>
+                  <h5 class="text-sm font-bold text-slate-800 truncate">${escapeHTML(item.title)}</h5>
+                </div>
+                <p class="text-xs text-slate-400 truncate mt-1">${escapeHTML(item.url)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <a href="${escapeHTML(normalizeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                <span>Buka Link</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+              ${deleteBtn}
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.type === 'materi') {
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 hover:border-emerald-300 bg-white hover:bg-emerald-50/30 transition-all">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-book-open"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700">Materi</span>
+                  <h5 class="text-sm font-bold text-slate-800">${escapeHTML(item.title)}</h5>
+                </div>
+                <p class="text-xs text-slate-500 line-clamp-1 mt-1">${escapeHTML(item.content)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button onclick="openReadMateriModal('${babId}', '${pertId}', '${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-[11px]"></i>
+                <span>Baca Materi</span>
+              </button>
+              ${deleteBtn}
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.type === 'quiz') {
+        const pgCount = item.questions.filter(q => q.type === 'pg').length;
+        const uraianCount = item.questions.filter(q => q.type === 'uraian').length;
+
+        // Cari skor terakhir user yang sedang login untuk kuis ini
+        const userLatestSub = state.submissions.find(
+          s => s.quizId === item.id && s.studentEmail === state.user.email
+        );
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-amber-200 hover:border-amber-400 bg-amber-50/40 transition-all">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-brand-gold text-brand-navy flex items-center justify-center shrink-0 shadow-xs">
+                <i class="fa-solid fa-stopwatch"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-brand-navy text-brand-gold">Kuis Timer</span>
+                  <h5 class="text-sm font-bold text-slate-900">${escapeHTML(item.title)}</h5>
+                </div>
+                <div class="flex items-center gap-2.5 flex-wrap mt-1.5 text-xs text-slate-600">
+                  <span class="inline-flex items-center gap-1 font-semibold text-amber-800">
+                    <i class="fa-regular fa-clock"></i>
+                    ${item.durationMinutes} Menit
+                  </span>
+                  <span>&bull;</span>
+                  <span>${item.questions.length} Soal (${pgCount} PG, ${uraianCount} Uraian)</span>
+                  ${
+                    userLatestSub
+                      ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] border border-emerald-200">Skor Anda: ${userLatestSub.score}/100</span>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button onclick="startQuiz('${babId}', '${pertId}', '${item.id}')" class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-play text-brand-gold text-[10px]"></i>
+                <span>${admin ? 'Uji Coba Kuis' : 'Kerjakan Kuis'}</span>
+              </button>
+              ${deleteBtn}
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function togglePertemuanCollapse(pertId) {
+      state.collapsedPertemuan[pertId] = !state.collapsedPertemuan[pertId];
+      renderBabView();
+    }
+
+    /*************************************************************************
+     * HALAMAN 3 (KHUSUS ADMIN): REKAP NILAI SISWA
+     *************************************************************************/
+    function renderRekapView() {
+      if (!isAdmin()) {
+        navigateHome();
+        return;
+      }
+
+      const main = document.getElementById('main-content');
+      const query = (state.rekapSearch || '').toLowerCase().trim();
+
+      const filtered = state.submissions.filter(s => {
+        if (!query) return true;
+        return (
+          s.studentName.toLowerCase().includes(query) ||
+          s.studentEmail.toLowerCase().includes(query) ||
+          s.quizTitle.toLowerCase().includes(query) ||
+          s.babTitle.toLowerCase().includes(query)
+        );
+      });
+
+      const totalSubs = state.submissions.length;
+      const avgScore = totalSubs > 0
+        ? Math.round(state.submissions.reduce((acc, s) => acc + Number(s.score || 0), 0) / totalSubs)
+        : 0;
+      const maxScore = totalSubs > 0
+        ? Math.max(...state.submissions.map(s => Number(s.score || 0)))
+        : 0;
+
+      const rowsHTML =
+        filtered.length === 0
+          ? `
+            <tr>
+              <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-400">
+                <i class="fa-solid fa-inbox text-3xl mb-2 block text-slate-300"></i>
+                ${totalSubs === 0 ? 'Belum ada siswa yang mengumpulkan kuis.' : 'Tidak ada data yang cocok dengan pencarian Anda.'}
+              </td>
+            </tr>
+          `
+          : filtered
+              .map(sub => {
+                const scoreBadge =
+                  sub.score >= 85
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : sub.score >= 70
+                    ? 'bg-blue-100 text-brand-navy border-blue-200'
+                    : sub.score >= 55
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-red-100 text-red-700 border-red-200';
+
+                return `
+                  <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-0">
+                    <td class="px-5 py-4">
+                      <div class="font-bold text-slate-900 text-sm">${escapeHTML(sub.studentName)}</div>
+                      <div class="text-xs text-slate-500">${escapeHTML(sub.studentEmail)}</div>
+                    </td>
+                    <td class="px-5 py-4">
+                      <div class="text-xs font-bold text-brand-navy">${escapeHTML(sub.babTitle)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHTML(sub.pertemuanTitle)}</div>
+                    </td>
+                    <td class="px-5 py-4 text-xs font-semibold text-slate-800">
+                      ${escapeHTML(sub.quizTitle)}
+                    </td>
+                    <td class="px-5 py-4">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border ${scoreBadge}">
+                        ${sub.score} / 100
+                      </span>
+                    </td>
+                    <td class="px-5 py-4 text-xs text-slate-600 font-mono">
+                      ${formatTimeMMSS(sub.durationUsedSec || 0)}
+                    </td>
+                    <td class="px-5 py-4 text-xs text-slate-500 whitespace-nowrap">
+                      ${formatDateTimeID(sub.submittedAt)}
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <button onclick="confirmDeleteSubmission('${sub.id}')" title="Hapus Data Nilai" class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('');
+
+      main.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <!-- Header -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold mb-2">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>KHUSUS ADMIN</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Rekap Nilai Siswa</h2>
+              <p class="text-sm text-slate-500 mt-1">Pantau seluruh hasil pengerjaan kuis siswa secara real-time di LMS FASE E.</p>
+            </div>
+            ${
+              totalSubs > 0
+                ? `<button onclick="confirmClearAllSubmissions()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-trash"></i>
+                    <span>Bersihkan Semua Rekap</span>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <!-- Summary Rekap -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center"><i class="fa-solid fa-users text-xl"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Pengumpulan</p>
+                <p class="text-2xl font-extrabold text-slate-900">${totalSubs}</p>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-chart-line text-xl"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Rata-Rata Skor</p>
+                <p class="text-2xl font-extrabold text-slate-900">${avgScore}<span class="text-sm text-slate-400 font-semibold">/100</span></p>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-trophy text-xl"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Skor Tertinggi</p>
+                <p class="text-2xl font-extrabold text-slate-900">${maxScore}<span class="text-sm text-slate-400 font-semibold">/100</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekap Nilai -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-slate-800 text-sm">Daftar Hasil Kuis (${filtered.length})</h3>
+              <div class="relative w-full sm:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" value="${escapeHTML(state.rekapSearch)}" oninput="handleRekapSearch(this.value)" placeholder="Cari nama, email, atau kuis..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-xs" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                    <th class="px-5 py-3.5">Siswa</th>
+                    <th class="px-5 py-3.5">Bab &amp; Pertemuan</th>
+                    <th class="px-5 py-3.5">Judul Kuis</th>
+                    <th class="px-5 py-3.5">Skor</th>
+                    <th class="px-5 py-3.5">Durasi</th>
+                    <th class="px-5 py-3.5">Waktu Submit</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHTML}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRekapSearch(val) {
+      state.rekapSearch = val;
+      renderRekapView();
+    }
+
+    function confirmDeleteSubmission(subId) {
+      if (!isAdmin()) return;
+      openConfirmModal(
+        'Hapus Rekap Nilai?',
+        'Data nilai siswa ini akan dihapus dari daftar rekap.',
+        () => {
+          state.submissions = state.submissions.filter(s => s.id !== subId);
+          saveSubmissions();
+          renderAll();
+          showToast('Data rekap berhasil dihapus.');
+        }
+      );
+    }
+
+    function confirmClearAllSubmissions() {
+      if (!isAdmin()) return;
+      openConfirmModal(
+        'Bersihkan Semua Rekap Nilai?',
+        'Seluruh riwayat skor siswa yang tersimpan akan dihapus permanen.',
+        () => {
+          state.submissions = [];
+          saveSubmissions();
+          renderAll();
+          showToast('Semua rekap nilai siswa berhasil dibersihkan.');
+        },
+        'Ya, Bersihkan'
+      );
+    }
+
+    /*************************************************************************
+     * CRUD HANDLERS (KHUSUS ADMIN): BAB, PERTEMUAN, LINK, MATERI
+     *************************************************************************/
+    function openAddBabModal() {
+      if (!isAdmin()) return;
+      document.getElementById('input-bab-title').value = '';
+      document.getElementById('input-bab-code').value = '';
+      document.getElementById('input-bab-desc').value = '';
+      openModal('modal-add-bab');
+      setTimeout(() => document.getElementById('input-bab-title').focus(), 50);
+    }
+
+    function handleSaveBab(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const title = document.getElementById('input-bab-title').value.trim();
+      const code = document.getElementById('input-bab-code').value.trim().toUpperCase();
+      const description = document.getElementById('input-bab-desc').value.trim();
+      if (!title) return;
+
+      state.babs.push({
+        id: generateId('bab'),
+        code,
+        title,
+        description,
+        pertemuan: []
+      });
+      saveBabs();
+      closeModal('modal-add-bab');
+      renderAll();
+      showToast('Bab baru berhasil ditambahkan.');
+    }
+
+    function confirmDeleteBab(babId) {
+      if (!isAdmin()) return;
+      const bab = state.babs.find(b => b.id === babId);
+      if (!bab) return;
+      openConfirmModal(
+        'Hapus Bab Ini?',
+        `Bab "${bab.title}" beserta seluruh pertemuan dan kuis di dalamnya akan dihapus permanen.`,
+        () => {
+          state.babs = state.babs.filter(b => b.id !== babId);
+          saveBabs();
+          if (state.selectedBabId === babId) navigateHome();
+          else renderAll();
+          showToast('Bab berhasil dihapus.');
+        }
+      );
+    }
+
+    function openAddPertemuanModal() {
+      if (!isAdmin()) return;
+      document.getElementById('input-pertemuan-title').value = '';
+      document.getElementById('input-pertemuan-desc').value = '';
+      openModal('modal-add-pertemuan');
+      setTimeout(() => document.getElementById('input-pertemuan-title').focus(), 50);
+    }
+
+    function handleSavePertemuan(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const bab = state.babs.find(b => b.id === state.selectedBabId);
+      if (!bab) return;
+
+      const title = document.getElementById('input-pertemuan-title').value.trim();
+      const description = document.getElementById('input-pertemuan-desc').value.trim();
+      if (!title) return;
+
+      bab.pertemuan.push({
+        id: generateId('pert'),
+        title,
+        description,
+        items: []
+      });
+      saveBabs();
+      closeModal('modal-add-pertemuan');
+      renderAll();
+      showToast('Pertemuan baru berhasil ditambahkan.');
+    }
+
+    function confirmDeletePertemuan(babId, pertId) {
+      if (!isAdmin()) return;
+      const bab = state.babs.find(b => b.id === babId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      if (!pert) return;
+      openConfirmModal(
+        'Hapus Pertemuan?',
+        `Pertemuan "${pert.title}" beserta seluruh konten di dalamnya akan dihapus.`,
+        () => {
+          bab.pertemuan = bab.pertemuan.filter(p => p.id !== pertId);
+          saveBabs();
+          renderAll();
+          showToast('Pertemuan berhasil dihapus.');
+        }
+      );
+    }
+
+    function openAddLinkModal(pertId) {
+      if (!isAdmin()) return;
+      document.getElementById('link-target-pertemuan-id').value = pertId;
+      document.getElementById('input-link-title').value = '';
+      document.getElementById('input-link-url').value = '';
+      document.getElementById('input-link-category').value = 'Referensi';
+      openModal('modal-add-link');
+    }
+
+    function handleSaveLink(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const pertId = document.getElementById('link-target-pertemuan-id').value;
+      const bab = state.babs.find(b => b.id === state.selectedBabId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      if (!pert) return;
+
+      pert.items.push({
+        id: generateId('item'),
+        type: 'link',
+        title: document.getElementById('input-link-title').value.trim(),
+        url: normalizeUrl(document.getElementById('input-link-url').value),
+        category: document.getElementById('input-link-category').value
+      });
+      saveBabs();
+      closeModal('modal-add-link');
+      renderAll();
+      showToast('Link eksternal berhasil ditambahkan.');
+    }
+
+    function openAddMateriModal(pertId) {
+      if (!isAdmin()) return;
+      document.getElementById('materi-target-pertemuan-id').value = pertId;
+      document.getElementById('input-materi-title').value = '';
+      document.getElementById('input-materi-content').value = '';
+      document.getElementById('input-materi-ref').value = '';
+      openModal('modal-add-materi');
+    }
+
+    function handleSaveMateri(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const pertId = document.getElementById('materi-target-pertemuan-id').value;
+      const bab = state.babs.find(b => b.id === state.selectedBabId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      if (!pert) return;
+
+      pert.items.push({
+        id: generateId('item'),
+        type: 'materi',
+        title: document.getElementById('input-materi-title').value.trim(),
+        content: document.getElementById('input-materi-content').value.trim(),
+        refUrl: normalizeUrl(document.getElementById('input-materi-ref').value)
+      });
+      saveBabs();
+      closeModal('modal-add-materi');
+      renderAll();
+      showToast('Materi bacaan berhasil ditambahkan.');
+    }
+
+    function openReadMateriModal(babId, pertId, itemId) {
+      const bab = state.babs.find(b => b.id === babId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      const item = pert ? pert.items.find(i => i.id === itemId) : null;
+      if (!item) return;
+
+      document.getElementById('read-materi-title').textContent = item.title;
+      document.getElementById('read-materi-body').textContent = item.content;
+
+      const refContainer = document.getElementById('read-materi-ref-container');
+      const refLink = document.getElementById('read-materi-ref-link');
+      if (item.refUrl) {
+        refLink.href = normalizeUrl(item.refUrl);
+        refContainer.classList.remove('hidden');
+      } else {
+        refContainer.classList.add('hidden');
+      }
+      openModal('modal-read-materi');
+    }
+
+    function confirmDeleteItem(babId, pertId, itemId) {
+      if (!isAdmin()) return;
+      const bab = state.babs.find(b => b.id === babId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      const item = pert ? pert.items.find(i => i.id === itemId) : null;
+      if (!item) return;
+
+      openConfirmModal(
+        'Hapus Konten?',
+        `Apakah Anda yakin ingin menghapus "${item.title}" dari pertemuan ini?`,
+        () => {
+          pert.items = pert.items.filter(i => i.id !== itemId);
+          saveBabs();
+          renderAll();
+          showToast('Konten berhasil dihapus.');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * PEMBUAT KUIS / QUIZ BUILDER (KHUSUS ADMIN)
+     *************************************************************************/
+    function openAddQuizModal(pertId) {
+      if (!isAdmin()) return;
+      document.getElementById('quiz-target-pertemuan-id').value = pertId;
+      document.getElementById('input-quiz-title').value = '';
+      document.getElementById('input-quiz-duration').value = 10;
+
+      builderQuestions = [
+        {
+          id: generateId('q'),
+          type: 'pg',
+          text: '',
+          options: ['', '', '', ''],
+          correctIndex: 0,
+          points: 20,
+          keywords: '',
+          referenceAnswer: ''
+        }
+      ];
+      renderBuilderQuestions();
+      openModal('modal-add-quiz');
+    }
+
+    function addBuilderQuestion(type) {
+      builderQuestions.push({
+        id: generateId('q'),
+        type,
+        text: '',
+        options: ['', '', '', ''],
+        correctIndex: 0,
+        points: type === 'pg' ? 20 : 30,
+        keywords: '',
+        referenceAnswer: ''
+      });
+      renderBuilderQuestions();
+    }
+
+    function removeBuilderQuestion(idx) {
+      if (builderQuestions.length <= 1) {
+        showToast('Minimal harus terdapat 1 soal dalam kuis.', 'warning');
+        return;
+      }
+      builderQuestions.splice(idx, 1);
+      renderBuilderQuestions();
+    }
+
+    function updateBuilderField(idx, field, value) {
+      if (!builderQuestions[idx]) return;
+      builderQuestions[idx][field] = value;
+      if (field === 'type') renderBuilderQuestions();
+    }
+
+    function updateBuilderOption(idx, optIdx, value) {
+      if (!builderQuestions[idx]) return;
+      builderQuestions[idx].options[optIdx] = value;
+    }
+
+    function renderBuilderQuestions() {
+      document.getElementById('builder-question-count').textContent = builderQuestions.length;
+      const container = document.getElementById('quiz-builder-questions');
+
+      container.innerHTML = builderQuestions
+        .map((q, idx) => {
+          const isPG = q.type === 'pg';
+          return `
+            <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-brand-navy text-brand-gold text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                  <select onchange="updateBuilderField(${idx}, 'type', this.value)" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 outline-none">
+                    <option value="pg" ${isPG ? 'selected' : ''}>Pilihan Ganda</option>
+                    <option value="uraian" ${!isPG ? 'selected' : ''}>Uraian (Esai)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1.5">
+                    <label class="text-xs font-semibold text-slate-500">Bobot:</label>
+                    <input type="number" min="1" max="100" value="${q.points}" oninput="updateBuilderField(${idx}, 'points', Number(this.value) || 10)" class="w-16 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-center" />
+                  </div>
+                  <button type="button" onclick="removeBuilderQuestion(${idx})" class="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50">Hapus</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pertanyaan <span class="text-red-500">*</span></label>
+                <textarea required rows="2" oninput="updateBuilderField(${idx}, 'text', this.value)" placeholder="Tuliskan pertanyaan soal di sini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm">${escapeHTML(q.text)}</textarea>
+              </div>
+
+              ${
+                isPG
+                  ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      ${['A', 'B', 'C', 'D']
+                        .map(
+                          (letter, oIdx) => `
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${letter}</span>
+                            <input type="text" required value="${escapeHTML(q.options[oIdx])}" oninput="updateBuilderOption(${idx}, ${oIdx}, this.value)" placeholder="Opsi ${letter}" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-xs" />
+                          </div>
+                        `
+                        )
+                        .join('')}
+                    </div>
+                    <div class="flex items-center gap-3 pt-1">
+                      <label class="text-xs font-bold text-slate-600">Kunci Jawaban Benar:</label>
+                      <select onchange="updateBuilderField(${idx}, 'correctIndex', Number(this.value))" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold outline-none">
+                        <option value="0" ${q.correctIndex === 0 ? 'selected' : ''}>Pilihan A</option>
+                        <option value="1" ${q.correctIndex === 1 ? 'selected' : ''}>Pilihan B</option>
+                        <option value="2" ${q.correctIndex === 2 ? 'selected' : ''}>Pilihan C</option>
+                        <option value="3" ${q.correctIndex === 3 ? 'selected' : ''}>Pilihan D</option>
+                      </select>
+                    </div>
+                  `
+                  : `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kata Kunci Penilaian Otomatis (pisahkan koma)</label>
+                        <input type="text" value="${escapeHTML(q.keywords)}" oninput="updateBuilderField(${idx}, 'keywords', this.value)" placeholder="Contoh: struktur, tampilan, gaya" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-xs" />
+                        <p class="text-[11px] text-slate-400 mt-1">Case-insensitive: huruf besar/kecil diabaikan.</p>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jawaban Referensi / Pembahasan</label>
+                        <input type="text" value="${escapeHTML(q.referenceAnswer)}" oninput="updateBuilderField(${idx}, 'referenceAnswer', this.value)" placeholder="Jawaban ideal yang tampil setelah submit..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-xs" />
+                      </div>
+                    </div>
+                  `
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function handleSaveQuiz(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+
+      const pertId = document.getElementById('quiz-target-pertemuan-id').value;
+      const bab = state.babs.find(b => b.id === state.selectedBabId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === pertId) : null;
+      if (!pert) return;
+
+      const title = document.getElementById('input-quiz-title').value.trim();
+      const durationMinutes = Math.max(1, Number(document.getElementById('input-quiz-duration').value) || 10);
+
+      if (!title || builderQuestions.length === 0) {
+        showToast('Lengkapi judul kuis dan minimal 1 soal.', 'warning');
+        return;
+      }
+
+      const cleanQuestions = builderQuestions.map(q => ({
+        id: generateId('q'),
+        type: q.type,
+        text: q.text.trim(),
+        options: q.type === 'pg' ? q.options.map(o => o.trim()) : [],
+        correctIndex: q.type === 'pg' ? Number(q.correctIndex) : 0,
+        keywords: q.type === 'uraian' ? (q.keywords || '').trim() : '',
+        referenceAnswer: q.type === 'uraian' ? (q.referenceAnswer || '').trim() : '',
+        points: Math.max(1, Number(q.points) || 10)
+      }));
+
+      pert.items.push({
+        id: generateId('quiz'),
+        type: 'quiz',
+        title,
+        durationMinutes,
+        questions: cleanQuestions
+      });
+
+      saveBabs();
+      closeModal('modal-add-quiz');
+      renderAll();
+      showToast('Kuis berhasil disimpan ke pertemuan.');
+    }
+
+    /*************************************************************************
+     * LAYAR PENGERJAAN KUIS, TIMER & PENILAIAN OTOMATIS
+     *************************************************************************/
+    function getActiveQuizObjects() {
+      if (!state.activeQuiz) return null;
+      const bab = state.babs.find(b => b.id === state.activeQuiz.babId);
+      const pert = bab ? bab.pertemuan.find(p => p.id === state.activeQuiz.pertemuanId) : null;
+      const quiz = pert ? pert.items.find(i => i.id === state.activeQuiz.quizId) : null;
+      if (!bab || !pert || !quiz) return null;
+      return { bab, pert, quiz };
+    }
+
+    function startQuiz(babId, pertId, quizId) {
+      state.activeQuiz = { babId, pertemuanId: pertId, quizId };
+      const ctx = getActiveQuizObjects();
+      if (!ctx) return;
+
+      state.quizSubmitted = false;
+      state.quizTotalSeconds = ctx.quiz.durationMinutes * 60;
+      state.quizSecondsLeft = state.quizTotalSeconds;
+
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('quiz-fullscreen-view').classList.remove('hidden');
+
+      document.getElementById('exam-title').textContent = ctx.quiz.title;
+      document.getElementById('exam-context-label').textContent = `${ctx.bab.title} • ${ctx.pert.title}`;
+      document.getElementById('exam-timer-box').classList.remove('hidden');
+
+      renderQuizQuestionsForm(ctx.quiz);
+      startQuizTimer();
+    }
+
+    function renderQuizQuestionsForm(quiz) {
+      const body = document.getElementById('exam-body');
+      const totalMaxPoints = quiz.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+
+      const questionsHTML = quiz.questions
+        .map((q, idx) => {
+          const isPG = q.type === 'pg';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-brand-navy text-brand-gold font-extrabold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                      isPG ? 'bg-blue-100 text-brand-navy' : 'bg-amber-100 text-amber-800'
+                    }">${isPG ? 'Pilihan Ganda' : 'Uraian'}</span>
+                    <span class="text-xs font-semibold text-slate-400">Bobot: ${q.points} Poin</span>
+                  </div>
+                  <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${escapeHTML(q.text)}</p>
+                </div>
+              </div>
+
+              ${
+                isPG
+                  ? `
+                    <div class="grid grid-cols-1 gap-2.5 pl-0 sm:pl-11">
+                      ${q.options
+                        .map(
+                          (opt, oIdx) => `
+                          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-brand-navy hover:bg-blue-50/40 cursor-pointer transition-all has-[:checked]:border-brand-navy has-[:checked]:bg-blue-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-navy">
+                            <input type="radio" name="ans-${q.id}" value="${oIdx}" class="w-4 h-4 accent-brand-navy shrink-0" />
+                            <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][oIdx]}</span>
+                            <span class="text-sm text-slate-800">${escapeHTML(opt)}</span>
+                          </label>
+                        `
+                        )
+                        .join('')}
+                    </div>
+                  `
+                  : `
+                    <div class="pl-0 sm:pl-11">
+                      <textarea id="ans-${q.id}" rows="4" placeholder="Tuliskan jawaban uraian Anda secara jelas dan lengkap..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-navy outline-none text-sm leading-relaxed"></textarea>
+                    </div>
+                  `
+              }
+            </div>
+          `;
+        })
+        .join('');
+
+      body.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-6 pb-12 fade-in">
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-brand-navy">
+            <div>
+              <span class="font-bold">Peserta:</span> ${escapeHTML(state.user.name)} (${escapeHTML(state.user.email)})
+            </div>
+            <span class="font-extrabold shrink-0">Total: ${quiz.questions.length} Soal (${totalMaxPoints} Poin)</span>
+          </div>
+
+          <form id="exam-form" onsubmit="handleQuizSubmit(event)" class="space-y-5">
+            ${questionsHTML}
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+              <p class="text-xs text-slate-500">Pastikan semua soal telah dijawab sebelum menekan tombol Submit.</p>
+              <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check text-brand-gold"></i>
+                <span>Submit &amp; Lihat Skor</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      body.scrollTop = 0;
+    }
+
+    function startQuizTimer() {
+      clearInterval(state.quizTimerInterval);
+      updateTimerDisplay();
+
+      state.quizTimerInterval = setInterval(() => {
+        state.quizSecondsLeft--;
+        updateTimerDisplay();
+
+        if (state.quizSecondsLeft <= 0) {
+          clearInterval(state.quizTimerInterval);
+          if (!state.quizSubmitted) {
+            showToast('Waktu habis! Jawaban Anda otomatis dikumpulkan.', 'warning');
+            evaluateAndShowResult();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const box = document.getElementById('exam-timer-box');
+      const text = document.getElementById('exam-timer-text');
+      text.textContent = formatTimeMMSS(state.quizSecondsLeft);
+
+      if (state.quizSecondsLeft <= 60) {
+        box.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-600 text-white border border-red-400 font-mono font-bold text-base sm:text-lg tracking-wider animate-pulse';
+      } else {
+        box.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 font-mono font-bold text-base sm:text-lg tracking-wider';
+      }
+    }
+
+    function handleQuizSubmit(e) {
+      e.preventDefault();
+      if (state.quizSubmitted) return;
+      evaluateAndShowResult();
+    }
+
+    function evaluateAndShowResult() {
+      const ctx = getActiveQuizObjects();
+      if (!ctx) return;
+
+      clearInterval(state.quizTimerInterval);
+      state.quizSubmitted = true;
+
+      const timeUsedSec = state.quizTotalSeconds - Math.max(0, state.quizSecondsLeft);
+      let obtainedPoints = 0;
+      let maxPoints = 0;
+      const reviews = [];
+
+      ctx.quiz.questions.forEach(q => {
+        const pts = Number(q.points) || 0;
+        maxPoints += pts;
+
+        if (q.type === 'pg') {
+          const checked = document.querySelector(`input[name="ans-${q.id}"]:checked`);
+          const userIdx = checked ? Number(checked.value) : null;
+          const isCorrect = userIdx === q.correctIndex;
+          const earned = isCorrect ? pts : 0;
+          obtainedPoints += earned;
+
+          reviews.push({ question: q, userIdx, isCorrect, earned, max: pts });
+        } else {
+          const textarea = document.getElementById(`ans-${q.id}`);
+          const userText = textarea ? textarea.value.trim() : '';
+          const userLower = userText.toLowerCase();
+
+          const kwList = (q.keywords || '')
+            .split(',')
+            .map(k => k.trim())
+            .filter(Boolean);
+
+          let earned = 0;
+          let matchedKeywords = [];
+          let missedKeywords = [];
+
+          if (kwList.length > 0) {
+            kwList.forEach(kw => {
+              if (userLower.includes(kw.toLowerCase())) matchedKeywords.push(kw);
+              else missedKeywords.push(kw);
+            });
+            earned = Math.round(pts * (matchedKeywords.length / kwList.length) * 10) / 10;
+          } else {
+            earned = userText.length > 0 ? pts : 0;
+          }
+
+          obtainedPoints += earned;
+          reviews.push({ question: q, userText, matchedKeywords, missedKeywords, earned, max: pts });
+        }
+      });
+
+      const finalScore100 = maxPoints > 0 ? Math.round((obtainedPoints / maxPoints) * 100) : 0;
+
+      // Simpan hasil ke Rekap Nilai Siswa (localStorage)
+      state.submissions.unshift({
+        id: generateId('sub'),
+        studentName: state.user.name,
+        studentEmail: state.user.email,
+        role: state.user.role,
+        babId: ctx.bab.id,
+        babTitle: ctx.bab.title,
+        pertemuanId: ctx.pert.id,
+        pertemuanTitle: ctx.pert.title,
+        quizId: ctx.quiz.id,
+        quizTitle: ctx.quiz.title,
+        score: finalScore100,
+        obtainedPoints: Math.round(obtainedPoints * 10) / 10,
+        maxPoints,
+        durationUsedSec: timeUsedSec,
+        submittedAt: new Date().toISOString()
+      });
+      saveSubmissions();
+
+      document.getElementById('exam-timer-box').classList.add('hidden');
+      renderQuizResultScreen(ctx.quiz, finalScore100, Math.round(obtainedPoints * 10) / 10, maxPoints, timeUsedSec, reviews);
+    }
+
+    function renderQuizResultScreen(quiz, finalScore, obtainedPoints, maxPoints, timeUsedSec, reviews) {
+      const body = document.getElementById('exam-body');
+
+      let predicate = 'Perlu Latihan Lagi';
+      let badgeColor = 'bg-red-100 text-red-700';
+      if (finalScore >= 85) {
+        predicate = 'Sangat Baik (A)';
+        badgeColor = 'bg-emerald-100 text-emerald-800';
+      } else if (finalScore >= 70) {
+        predicate = 'Baik (B)';
+        badgeColor = 'bg-blue-100 text-brand-navy';
+      } else if (finalScore >= 55) {
+        predicate = 'Cukup (C)';
+        badgeColor = 'bg-amber-100 text-amber-800';
+      }
+
+      const reviewHTML = reviews
+        .map((r, idx) => {
+          const q = r.question;
+          if (q.type === 'pg') {
+            const userAnsText =
+              r.userIdx !== null
+                ? `${['A', 'B', 'C', 'D'][r.userIdx]}. ${q.options[r.userIdx]}`
+                : 'Tidak dijawab';
+            const correctAnsText = `${['A', 'B', 'C', 'D'][q.correctIndex]}. ${q.options[q.correctIndex]}`;
+
+            return `
+              <div class="bg-white rounded-2xl border ${r.isCorrect ? 'border-emerald-200' : 'border-red-200'} p-5 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg ${r.isCorrect ? 'bg-emerald-600' : 'bg-red-600'} text-white font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <p class="text-sm font-bold text-slate-900">${escapeHTML(q.text)}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                    ${r.isCorrect ? 'Benar' : 'Salah'} (${r.earned}/${r.max})
+                  </span>
+                </div>
+                <div class="pl-0 sm:pl-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl ${r.isCorrect ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}">
+                    <span class="font-bold block mb-0.5">Jawaban Anda:</span>
+                    ${escapeHTML(userAnsText)}
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 text-slate-800 border border-slate-200">
+                    <span class="font-bold block mb-0.5 text-brand-navy">Kunci Jawaban:</span>
+                    ${escapeHTML(correctAnsText)}
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-brand-gold text-brand-navy font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <p class="text-sm font-bold text-slate-900">${escapeHTML(q.text)}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 bg-amber-100 text-amber-800">
+                    Uraian (${r.earned}/${r.max})
+                  </span>
+                </div>
+                <div class="pl-0 sm:pl-10 space-y-2.5 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="font-bold block mb-0.5 text-slate-700">Jawaban Anda:</span>
+                    <p class="text-slate-800 whitespace-pre-line">${escapeHTML(r.userText || '(Tidak dijawab)')}</p>
+                  </div>
+                  ${
+                    r.matchedKeywords.length > 0 || r.missedKeywords.length > 0
+                      ? `
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-bold text-slate-600">Kata Kunci:</span>
+                          ${r.matchedKeywords.map(k => `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold"><i class="fa-solid fa-check mr-1"></i>${escapeHTML(k)}</span>`).join('')}
+                          ${r.missedKeywords.map(k => `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-semibold"><i class="fa-solid fa-xmark mr-1"></i>${escapeHTML(k)}</span>`).join('')}
+                        </div>
+                      `
+                      : ''
+                  }
+                  ${
+                    q.referenceAnswer
+                      ? `
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-brand-navy">
+                          <span class="font-bold block mb-0.5">Jawaban Referensi:</span>
+                          ${escapeHTML(q.referenceAnswer)}
+                        </div>
+                      `
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          }
+        })
+        .join('');
+
+      body.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-6 pb-12 fade-in">
+          <div class="bg-gradient-to-br from-brand-navy via-brand-navyLight to-brand-navyDark text-white rounded-3xl p-6 sm:p-8 shadow-xl text-center">
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold ${badgeColor} mb-3">${predicate}</span>
+            <h3 class="text-lg font-semibold text-slate-200">Skor Akhir Anda</h3>
+            <div class="text-6xl sm:text-7xl font-extrabold text-brand-gold my-2 tracking-tight">
+              ${finalScore}<span class="text-2xl text-white/60 font-bold">/100</span>
+            </div>
+            <p class="text-xs text-slate-300">Hasil telah otomatis tercatat pada Rekap Nilai LMS FASE E.</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto mt-6 text-xs">
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="text-slate-300">Total Poin</p>
+                <p class="text-base font-extrabold mt-0.5">${obtainedPoints} / ${maxPoints}</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="text-slate-300">Jumlah Soal</p>
+                <p class="text-base font-extrabold mt-0.5">${quiz.questions.length} Soal</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 col-span-2 sm:col-span-1">
+                <p class="text-slate-300">Waktu Pengerjaan</p>
+                <p class="text-base font-extrabold mt-0.5">${formatTimeMMSS(timeUsedSec)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
+              <button onclick="retryCurrentQuiz()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition-colors">
+                Kerjakan Ulang
+              </button>
+              <button onclick="exitQuizToBab()" class="px-6 py-2.5 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy text-sm font-extrabold shadow-md transition-colors">
+                Kembali ke Pertemuan
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="text-base font-extrabold text-slate-800">Rincian Pembahasan &amp; Evaluasi Jawaban</h4>
+            ${reviewHTML}
+          </div>
+        </div>
+      `;
+      body.scrollTop = 0;
+    }
+
+    function retryCurrentQuiz() {
+      if (!state.activeQuiz) return;
+      const { babId, pertemuanId, quizId } = state.activeQuiz;
+      startQuiz(babId, pertemuanId, quizId);
+    }
+
+    function confirmExitQuiz() {
+      if (state.quizSubmitted) {
+        exitQuizToBab();
+        return;
+      }
+      openConfirmModal(
+        'Keluar dari Kuis?',
+        'Timer kuis masih berjalan dan jawaban Anda belum disubmit. Yakin ingin keluar?',
+        () => exitQuizToBab(),
+        'Ya, Keluar'
+      );
+    }
+
+    function exitQuizToBab() {
+      clearInterval(state.quizTimerInterval);
+      state.activeQuiz = null;
+      state.quizSubmitted = false;
+      document.getElementById('quiz-fullscreen-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderAll();
+    }
+
+    /*************************************************************************
+     * INISIALISASI APLIKASI
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+      if (state.user) {
+        enterApplication();
+      } else {
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://jyjsnukjapjnwnhwmfxi.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "sb_publishable_5RH_EDkeuh1lGWHfbG6RAA_6i-D6uVO";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
