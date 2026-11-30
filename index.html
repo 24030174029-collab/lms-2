@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,6 +13,9 @@
 
   <!-- Font Awesome 6 CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -313,6 +317,11 @@
 
         <!-- Profil Aktif & Tombol Logout Header -->
         <div class="flex items-center gap-3 shrink-0">
+          <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200" title="Status Sinkronisasi Cloud Supabase">
+            <i class="fa-solid fa-cloud text-slate-400"></i>
+            <span id="cloud-status-text">Menghubungkan...</span>
+          </span>
+
           <span id="role-badge-top" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
             <!-- Diisi dinamis -->
           </span>
@@ -767,6 +776,39 @@
     /*************************************************************************
      * HELPER: STORAGE, ESCAPE, FORMATTER, TOAST & MODAL
      *************************************************************************/
+    /*************************************************************************
+     * KONFIGURASI SUPABASE CLOUD SYNC (REAL-TIME ANTAR PERANGKAT)
+     *************************************************************************/
+    const SUPABASE_URL = "https://jyjsnukjapjnwnhwmfxi.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_5RH_EDkeuh1lGWHfbG6RAA_6i-D6uVO";
+    const supabaseClient =
+      window.supabase && SUPABASE_URL.startsWith("https://")
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let cloudChannel = null;
+    let isPushingBabs = false;
+    let isPushingSubs = false;
+
+    function updateCloudBadge(status, text) {
+      const badge = document.getElementById('cloud-status-badge');
+      const label = document.getElementById('cloud-status-text');
+      if (!badge || !label) return;
+      const icon = badge.querySelector('i');
+      label.textContent = text;
+
+      if (status === 'ok') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        if (icon) icon.className = 'fa-solid fa-cloud text-emerald-500';
+      } else if (status === 'saving') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-amber-500';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200';
+        if (icon) icon.className = 'fa-solid fa-triangle-exclamation text-red-500';
+      }
+    }
+
     function loadAllData() {
       try {
         const rawBabs = localStorage.getItem(STORAGE_KEY_BABS);
@@ -790,24 +832,165 @@
       } catch (err) {
         state.user = null;
       }
-
-      saveBabs();
     }
 
-    function saveBabs() {
+    function saveBabsLocalOnly() {
       try {
         localStorage.setItem(STORAGE_KEY_BABS, JSON.stringify(state.babs));
       } catch (err) {
-        showToast('Gagal menyimpan data ke localStorage.', 'error');
+        console.error(err);
       }
     }
 
-    function saveSubmissions() {
+    function saveSubmissionsLocalOnly() {
       try {
         localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(state.submissions));
       } catch (err) {
-        showToast('Gagal menyimpan rekap nilai ke localStorage.', 'error');
+        console.error(err);
       }
+    }
+
+    async function pushBabsToCloud() {
+      if (!supabaseClient) return;
+      isPushingBabs = true;
+      updateCloudBadge('saving', 'Menyimpan...');
+      try {
+        const { error } = await supabaseClient
+          .from('lms_state')
+          .upsert({
+            id: 'main',
+            data: { babs: state.babs },
+            updated_at: new Date().toISOString()
+          });
+        if (error) throw error;
+        updateCloudBadge('ok', 'Cloud Aktif');
+      } catch (err) {
+        console.error('Supabase saveBabs error:', err);
+        updateCloudBadge('error', 'Gagal Sync');
+        showToast('Gagal menyimpan ke Cloud Supabase. Cek tabel lms_state & RLS.', 'error');
+      } finally {
+        setTimeout(() => { isPushingBabs = false; }, 600);
+      }
+    }
+
+    async function pushSubmissionsToCloud() {
+      if (!supabaseClient) return;
+      isPushingSubs = true;
+      updateCloudBadge('saving', 'Menyimpan...');
+      try {
+        const { error } = await supabaseClient
+          .from('lms_state')
+          .upsert({
+            id: 'submissions',
+            data: { submissions: state.submissions },
+            updated_at: new Date().toISOString()
+          });
+        if (error) throw error;
+        updateCloudBadge('ok', 'Cloud Aktif');
+      } catch (err) {
+        console.error('Supabase saveSubmissions error:', err);
+        updateCloudBadge('error', 'Gagal Sync');
+      } finally {
+        setTimeout(() => { isPushingSubs = false; }, 600);
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!supabaseClient) {
+        updateCloudBadge('error', 'Mode Lokal');
+        return;
+      }
+      if (!silent) updateCloudBadge('saving', 'Memuat Cloud...');
+      try {
+        const { data, error } = await supabaseClient
+          .from('lms_state')
+          .select('id, data')
+          .in('id', ['main', 'submissions']);
+
+        if (error) throw error;
+
+        const mainRow = (data || []).find(r => r.id === 'main');
+        const subRow = (data || []).find(r => r.id === 'submissions');
+
+        if (mainRow && mainRow.data) {
+          const cloudBabs = Array.isArray(mainRow.data)
+            ? mainRow.data
+            : Array.isArray(mainRow.data.babs)
+            ? mainRow.data.babs
+            : null;
+          if (cloudBabs) {
+            state.babs = cloudBabs;
+            saveBabsLocalOnly();
+          }
+        } else {
+          // Database masih kosong -> unggah data awal pertama kali
+          await pushBabsToCloud();
+        }
+
+        if (subRow && subRow.data && Array.isArray(subRow.data.submissions)) {
+          state.submissions = subRow.data.submissions;
+          saveSubmissionsLocalOnly();
+        }
+
+        updateCloudBadge('ok', 'Cloud Aktif');
+        if (state.user && !state.activeQuiz) {
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Supabase pullFromCloud error:', err);
+        updateCloudBadge('error', 'Cloud Error');
+        if (!silent) {
+          showToast('Tidak dapat memuat data dari Supabase. Pastikan tabel lms_state sudah dibuat.', 'error');
+        }
+      }
+    }
+
+    function subscribeCloudRealtime() {
+      if (!supabaseClient || cloudChannel) return;
+      cloudChannel = supabaseClient
+        .channel('lms-fase-e-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'lms_state' },
+          (payload) => {
+            const row = payload.new;
+            if (!row || !row.data) return;
+
+            if (row.id === 'main' && !isPushingBabs) {
+              const cloudBabs = Array.isArray(row.data)
+                ? row.data
+                : Array.isArray(row.data.babs)
+                ? row.data.babs
+                : null;
+              if (cloudBabs) {
+                state.babs = cloudBabs;
+                saveBabsLocalOnly();
+                if (state.user && !state.activeQuiz) {
+                  renderAll();
+                }
+              }
+            } else if (row.id === 'submissions' && !isPushingSubs) {
+              if (Array.isArray(row.data.submissions)) {
+                state.submissions = row.data.submissions;
+                saveSubmissionsLocalOnly();
+                if (state.user && !state.activeQuiz) {
+                  renderAll();
+                }
+              }
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    function saveBabs() {
+      saveBabsLocalOnly();
+      pushBabsToCloud();
+    }
+
+    function saveSubmissions() {
+      saveSubmissionsLocalOnly();
+      pushSubmissionsToCloud();
     }
 
     function saveSession() {
@@ -2680,14 +2863,17 @@
         document.getElementById('login-view').classList.remove('hidden');
         document.getElementById('app-shell').classList.add('hidden');
       }
+      pullFromCloud(false);
+      subscribeCloudRealtime();
+    });
+
+    // Tarik data terbaru otomatis saat tab dibuka kembali dari perangkat lain
+    window.addEventListener('focus', () => {
+      if (!state.activeQuiz) {
+        pullFromCloud(true);
+      }
     });
   </script>
 </body>
 </html>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://jyjsnukjapjnwnhwmfxi.supabase.co/rest/v1/";
-  const SUPABASE_ANON_KEY = "sb_publishable_5RH_EDkeuh1lGWHfbG6RAA_6i-D6uVO";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-</script>
+Finalizing application code synchronization
